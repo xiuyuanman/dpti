@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>汪星解码官·狗狗性格测试系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- ====================== 1. 封面欢迎页 ====================== -->
+    <div id="page-home" class="flex flex-col items-center justify-center min-h-screen p-4">
+        <div class="max-w-md w-full bg-white rounded-2xl shadow-xl p-8 text-center">
+            <h1 class="text-4xl font-bold text-indigo-600 mb-4">🐾 汪星解码官</h1>
+            <p class="text-gray-600 mb-6">10项趣味测试，解锁你家狗狗的隐藏性格密码</p>
+            <button 
+                onclick="startTest()"
+                class="w-full py-4 bg-indigo-600 text-white text-lg rounded-xl font-semibold hover:bg-indigo-700 transition-all"
+            >
+                开始测试
+            </button>
+        </div>
+    </div>
+
+    <!-- ====================== 2. 核心测试流程页（10项循环） ====================== -->
+    <div id="page-test" class="hidden flex flex-col items-center min-h-screen p-4 py-8">
+        <div class="max-w-md w-full">
+            <!-- 进度条 -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-500 mb-2">
+                    <span>测试进度</span>
+                    <span id="progress-text">0/10</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full w-0 transition-all"></div>
+                </div>
+            </div>
+
+            <!-- 当前测试信息 -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                <h2 id="test-title" class="text-2xl font-bold text-gray-800 mb-2">测试1：声音好奇测试</h2>
+                <div id="test-guide" class="bg-gray-50 p-4 rounded-xl mb-4">
+                    <p class="text-gray-700 text-sm">📸 拍摄指南：在狗狗身旁或后方突然拍手（或摇钥匙），声音响起后1-2秒抓拍狗狗的瞬间反应。建议拍摄正面或侧面全身照，确保耳朵、身体、尾巴清晰可见。</p>
+                </div>
+
+                <!-- 摄像头区域 -->
+                <div id="camera-box" class="mb-4">
+                    <video id="video" class="rounded-xl shadow w-full" autoplay playsinline></video>
+                    <div class="mt-4 flex gap-3">
+                        <button 
+                            onclick="captureImage()"
+                            class="flex-1 py-2 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600"
+                        >
+                            拍照
+                        </button>
+                        <button 
+                            onclick="switchCamera()"
+                            class="py-2 px-3 bg-gray-200 rounded-lg font-semibold hover:bg-gray-300"
+                        >
+                            切换镜头
+                        </button>
+                    </div>
+                    <!-- 本地上传备选 -->
+                    <p class="text-center text-gray-500 mt-4 text-sm">摄像头无法使用？<input type="file" id="upload-img" accept="image/*" class="text-sm" onchange="uploadImage(event)"></p>
+                </div>
+
+                <!-- 拍摄结果预览 -->
+                <div id="result-box" class="hidden mb-4">
+                    <img id="captured-img" class="rounded-xl shadow w-full mb-4" alt="拍摄的狗狗图片">
+                    <div class="flex gap-3">
+                        <button 
+                            onclick="reTake()"
+                            class="flex-1 py-2 bg-gray-200 rounded-lg font-semibold hover:bg-gray-300"
+                        >
+                            重拍
+                        </button>
+                        <button 
+                            id="submit-btn"
+                            onclick="submitAndNext()"
+                            class="flex-1 py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700"
+                        >
+                            确认并继续
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="flex gap-3">
+                <button 
+                    onclick="resetTest()"
+                    class="flex-1 py-2 bg-gray-300 rounded-lg font-semibold hover:bg-gray-400"
+                >
+                    重置测试
+                </button>
+                <button 
+                    onclick="showProgress()"
+                    class="flex-1 py-2 bg-gray-300 rounded-lg font-semibold hover:bg-gray-400"
+                >
+                    查看进度
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================== 3. 最终报告页 ====================== -->
+    <div id="page-report" class="hidden flex flex-col items-center justify-center min-h-screen p-4 py-8">
+        <div class="max-w-md w-full bg-white rounded-2xl shadow-xl p-6">
+            <div class="text-center mb-6">
+                <h1 class="text-3xl font-bold text-indigo-600 mb-2">🎉 狗狗性格鉴定报告 🎉</h1>
+                <p class="text-gray-500 text-sm" id="report-time">测试完成时间：2024-01-01</p>
+            </div>
+
+            <!-- 数据摘要 -->
+            <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                <h3 class="font-bold text-gray-800 mb-2">📊 数据摘要</h3>
+                <div class="space-y-1 text-sm text-gray-700">
+                    <p id="report-valid">有效测试项：10/10</p>
+                    <p id="report-score">综合潜能得分：10/12</p>
+                    <p id="report-quality">测试质量评级：优秀</p>
+                </div>
+            </div>
+
+            <!-- 终极狗格 -->
+            <div class="mb-6">
+                <h3 class="font-bold text-gray-800 mb-2">🎭 终极狗格觉醒</h3>
+                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-xl p-4 text-center">
+                    <h2 id="dog-type" class="text-2xl font-bold text-indigo-600">人生最佳伴旅</h2>
+                </div>
+            </div>
+
+            <!-- 角色说明书 -->
+            <div class="mb-6">
+                <h3 class="font-bold text-gray-800 mb-2">📖 角色说明书</h3>
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <p id="dog-desc" class="text-gray-700 text-sm">恭喜你，你拥有一位“人生最佳伴旅”！它的性格或许没有登上“天才榜”，也并非“戏剧之星”，但这恰恰是它最可贵的地方——它的一切特质，都完美地融入了与你相处的日常，构成了独一无二的、温暖的“陪伴感”。</p>
+                </div>
+            </div>
+
+            <!-- 相处指南 -->
+            <div class="mb-6">
+                <h3 class="font-bold text-gray-800 mb-2">💡 专属相处指南</h3>
+                <ul id="guide-list" class="bg-gray-50 rounded-xl p-4 space-y-2 text-sm text-gray-700">
+                    <li>1. 保持日常的陪伴与互动，它的幸福感来源于和你相处的每一个瞬间。</li>
+                    <li>2. 用正向鼓励的方式进行训练，它会更愿意配合你的指令。</li>
+                    <li>3. 维持稳定的生活作息，给它足够的安全感与可预测的日常。</li>
+                </ul>
+            </div>
+
+            <!-- 潜能建议 -->
+            <div class="mb-6">
+                <h3 class="font-bold text-gray-800 mb-2">🌟 潜能发展建议</h3>
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <p id="potential" class="text-gray-700 text-sm">基于测试结果，你的狗狗在社交友好度、指令配合度方面表现突出，在环境敏感度方面有提升空间，可多进行脱敏训练，帮助它更从容地面对突发情况。</p>
+                </div>
+            </div>
+
+            <!-- 未来展望 -->
+            <div class="mb-6">
+                <h3 class="font-bold text-gray-800 mb-2">🔮 未来展望</h3>
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <p id="future" class="text-gray-700 text-sm">未来1-3个月，通过持续的正向互动与陪伴，你们之间的信任羁绊会更加深厚，它会成为你更贴心、更默契的生活伴侣，陪你度过每一个温暖的日常。</p>
+                </div>
+            </div>
+
+            <!-- 底部按钮 -->
+            <button 
+                onclick="resetTest()"
+                class="w-full py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700"
+            >
+                重新测试
+            </button>
+            <p class="text-center text-gray-500 text-sm mt-4">✨ 测试完成！感谢参与，愿你们相伴的每一天都充满欢乐！</p>
+        </div>
+    </div>
+
+    <!-- ====================== 全局提示弹窗 ====================== -->
+    <div id="toast" class="fixed top-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg z-50 hidden">
+        <span id="toast-text">提示内容</span>
+    </div>
+
+    <script>
+        // ====================== 【唯一需要你修改的配置】Coze智能体参数 ======================
+        // 1. 替换成你的Coze API密钥（个人访问令牌）
+        const API_KEY = "pat_hxppIYPpi6SHxZYtR48afRhl9sVRlohvlbjJu3SVIpKDDgQMn8HCjf1goMRluTfk";
+        // 2. 替换成你的Coze Bot ID（智能体ID）
+        const BOT_ID = "7629982147642081290";
+        // ✅ 修复1：改用Coze国内版稳定V2接口（兼容图片+多模态）
+        const COZE_API_URL = "https://api.coze.cn/open_api/v2/chat";
+
+        // ====================== 10项测试完整配置（严格匹配你的知识库） ======================
+        const TEST_CONFIG = [
+            {
+                id: 1,
+                name: "声音好奇测试",
+                guide: "📸 拍摄指南：在狗狗身旁或后方突然拍手（或摇钥匙），声音响起后1-2秒抓拍狗狗的瞬间反应。建议拍摄正面或侧面全身照，确保耳朵、身体、尾巴清晰可见。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 耳朵朝向前方/竖起 → +1分；身体明显前倾 → +1分；尾巴根部高于背部水平线 → +1分
+2. 不符合上述选项 → 0分
+3. 照片模糊、背对镜头、耳朵/身体/尾巴关键特征完全不可见 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": 1, "is_invalid": false, "feature": "耳朵竖起，身体未前倾，尾巴平于背部"}
+                `
+            },
+            {
+                id: 2,
+                name: "零食专注测试",
+                guide: "📸 拍摄指南：将零食放在狗狗可见但不可及处，下达“等待”指令约3秒后，在它保持渴望姿态时拍摄。需拍清脸部和全身，确保舌头、鼻尖、身体姿态可见。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 舌头明显露在嘴外 → +1分；鼻尖明显伸出超过前腿 → +1分；身体呈坐立不安的前倾姿态 → +1分
+2. 不符合上述选项 → 0分
+3. 未拍到脸部/侧面、身体姿态难以界定、关键特征不可见 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": 2, "is_invalid": false, "feature": "舌头外露，鼻尖前伸，身体安静端坐"}
+                `
+            },
+            {
+                id: 3,
+                name: "玩具挑战测试",
+                guide: "📸 拍摄指南：当玩具静止放在狗狗面前或主人手中时，抓拍狗狗此刻的瞬间状态。需确保玩具在画面中，拍清狗狗视线方向、身体朝向。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 玩具在狗狗嘴里 → +1分；眼睛看着玩具/主人手部 → +1分；身体正对玩具 → +1分
+2. 不符合上述选项 → 0分
+3. 玩具未入镜、狗狗视线/身体朝向不明、关键特征不可见 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": 1, "is_invalid": false, "feature": "玩具不在嘴里，眼睛看着玩具，身体侧对玩具"}
+                `
+            },
+            {
+                id: 4,
+                name: "敏感度测试",
+                guide: "📸 拍摄指南：在狗狗附近，突然用力揉捏塑料袋（或让书本掉落）时，立即抓拍。建议侧面拍摄，确保耳朵、尾巴、身体姿态清晰可见。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 耳朵紧贴头部 → -1分；尾巴夹在两腿间 → -1分；身体趴得很低贴近地面 → -1分
+2. 不符合上述选项 → 0分
+3. 无法展示耳/尾/身体轮廓、关键特征不可见 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": -1, "is_invalid": false, "feature": "耳朵后贴，尾巴未夹紧，身体姿态正常"}
+                `
+            },
+            {
+                id: 5,
+                name: "社交友好测试",
+                guide: "📸 拍摄指南：当一位狗狗熟悉的人（或主人）站在1米外，微笑招呼但不靠近、不触摸时拍摄。建议侧面全身照，拍清尾巴、嘴巴、整体身体线条。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 尾巴呈自然弧线下垂或微翘 → +1分；嘴巴自然微张 → +1分；身体线条圆润放松 → +1分
+2. 不符合上述选项 → 0分
+3. 无法体现整体放松状态、姿态不典型、关键特征不可见 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": 2, "is_invalid": false, "feature": "尾巴自然微翘，嘴巴紧闭，身体放松"}
+                `
+            },
+            {
+                id: 6,
+                name: "耳朵小开关",
+                guide: "📸 拍摄指南：主人轻捏/揉一下狗狗耳尖并立即拿开手后，抓拍它耳朵的姿势。需正面拍摄，对焦狗狗头部，确保两只耳朵清晰可见。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 耳朵向后贴着头 → -1分
+2. 耳朵没有后贴 → 0分
+3. 未拍到耳朵、触摸后耳朵状态无法看清 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": 0, "is_invalid": false, "feature": "耳朵未向后贴头，状态自然"}
+                `
+            },
+            {
+                id: 7,
+                name: "鼻尖点触",
+                guide: "📸 拍摄指南：主人用食指点一下狗狗鼻头并马上收回手后，抓拍它可能出现的舔鼻反应。需正面特写，对焦鼻部和嘴部，拍清舌头动作。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 舌头在舔鼻子 → +1分
+2. 舌头没有舔鼻子 → 0分
+3. 未拍到舔鼻动作、嘴部动作不清晰 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": 1, "is_invalid": false, "feature": "舌头正在舔鼻子"}
+                `
+            },
+            {
+                id: 8,
+                name: "蒙眼小惊喜",
+                guide: "📸 拍摄指南：主人用手轻蒙狗狗眼睛1-2秒，然后突然放开手，抓拍它的第一反应。需正面拍摄，确保脸部光线充足，拍清头部姿态。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 头歪向一侧 → +1分
+2. 头未歪 → 0分
+3. 未捕捉到头部动作、无法判断是否歪头 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": 0, "is_invalid": false, "feature": "头部端正，未歪向一侧"}
+                `
+            },
+            {
+                id: 9,
+                name: "握手挑战",
+                guide: "📸 拍摄指南：主人在伸出手的同时，清晰说出“握手”指令，等待并抓拍其反应。建议侧面或斜前方拍摄，放低角度，拍清前爪与地面的距离。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 至少一只前爪抬起（离地） → +1分
+2. 前爪未抬起 → 0分
+3. 爪子是否离地无法确认、关键特征不可见 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": 1, "is_invalid": false, "feature": "一只前爪抬起离地"}
+                `
+            },
+            {
+                id: 10,
+                name: "翻身小游戏",
+                guide: "📸 拍摄指南：在狗狗自愿的情况下，主人轻轻帮它翻身露出肚子，然后松开手，抓拍它保持此姿态的瞬间。建议上方俯拍，确保能看清是否肚皮朝上。",
+                scoreRule: `
+评分规则（严格执行）：
+1. 肚皮朝上躺着 → +2分
+2. 不是肚皮朝上 → 0分
+3. 姿势不明、无法确认是否肚皮朝天 → 判定为无效（其他），计0分
+必须返回JSON格式，示例：{"score": 2, "is_invalid": false, "feature": "狗狗肚皮朝上躺着"}
+                `
+            }
+        ];
+
+        // ====================== 狗格判定完整配置（严格匹配优先级） ======================
+        const DOG_TYPE_CONFIG = [
+            {
+                name: "狗改不了吃",
+                condition: (totalScore, testRecords) => {
+                    const validScores = testRecords.filter(item => !item.is_invalid);
+                    const hasScore = validScores.filter(item => item.score > 0).map(item => item.testId);
+                    return totalScore >=4 && totalScore <=9 
+                        && hasScore.length === 2 
+                        && hasScore.includes(2) 
+                        && hasScore.includes(3);
+                },
+                desc: "对“吃”和“玩”有着黑洞般的纯粹热情，除此之外心无旁骛。简单、快乐、极易满足。",
+                guide: [
+                    "1. 可以用零食和玩具作为正向训练的核心奖励，它会有极高的配合度。",
+                    "2. 注意控制零食摄入量，避免因过度贪吃导致肥胖问题。",
+                    "3. 多准备耐咬的益智玩具，满足它的玩耍热情，同时消耗过剩精力。"
+                ],
+                potential: "对食物和玩具的专注力极强，可进行寻回、嗅闻类训练，激发它的潜能",
+                future: "未来1-3个月，通过零食和玩具的正向引导，它会快速学会各种技能，成为你身边永远充满活力的快乐源泉。"
+            },
+            {
+                name: "朵拉",
+                condition: (totalScore, testRecords) => {
+                    const test2 = testRecords.find(item => item.testId === 2)?.score || 0;
+                    const test3 = testRecords.find(item => item.testId === 3)?.score || 0;
+                    const test9 = testRecords.find(item => item.testId === 9)?.score || 0;
+                    return totalScore >=10 && test2 >0 && test3 >0 && test9 >0;
+                },
+                desc: "精力无限的全能战士！对食物、玩具、训练指令充满百分百热情，执行力强，热爱探索与学习。",
+                guide: [
+                    "1. 每天保证充足的户外运动和互动训练，消耗它旺盛的精力，避免拆家行为。",
+                    "2. 可以进行进阶技能训练、敏捷训练，满足它的学习和探索欲望。",
+                    "3. 多带它去不同的环境探索，丰富它的社交和生活体验。"
+                ],
+                potential: "指令配合度、学习能力、互动意愿都极为突出，可培养为全能型陪伴犬，参与各类犬类运动",
+                future: "未来1-3个月，通过系统的训练和充足的互动，它会解锁更多技能，成为你最靠谱、最默契的冒险伙伴。"
+            },
+            {
+                name: "大若智",
+                condition: (totalScore, testRecords) => {
+                    const test2 = testRecords.find(item => item.testId === 2)?.score || 0;
+                    const test4 = testRecords.find(item => item.testId === 4)?.score || 0;
+                    return totalScore <=5 && test2 ===0 && test4 ===0;
+                },
+                desc: "情绪已入化境。面对巨响与美食皆可心如止水，拥有超越狗生的淡定与平和，大智若愚。",
+                guide: [
+                    "1. 尊重它的慢节奏，不用强迫它进行高强度的互动和训练，给它足够的独处空间。",
+                    "2. 用温和的方式进行日常互动，避免突然的惊吓和打扰，维持它的情绪稳定。",
+                    "3. 可以准备柔软的窝具和安静的环境，让它能安心享受自己的佛系时光。"
+                ],
+                potential: "情绪稳定性极强，不易出现应激反应，是情绪价值拉满的治愈型陪伴犬",
+                future: "未来1-3个月，它会继续用自己的平和与淡定，治愈你的焦虑，成为你身边最安稳的心灵港湾。"
+            },
+            {
+                name: "总裁",
+                condition: (totalScore, testRecords) => {
+                    const test5 = testRecords.find(item => item.testId === 5)?.score || 0;
+                    const test10 = testRecords.find(item => item.testId === 10)?.score || 0;
+                    return totalScore >=6 && totalScore <=9 && test10 >0 && test5 ===0;
+                },
+                desc: "爱是特供的。对外人高冷矜持，唯独对你愿展露最柔软的肚皮，信任是独享的VIP特权。",
+                guide: [
+                    "1. 珍惜它给你的专属信任，多进行一对一的私密互动，加深你们之间的专属羁绊。",
+                    "2. 不要强迫它和陌生人社交，尊重它的社交边界，避免给它造成压力。",
+                    "3. 在外人面前多给它安全感，让它知道你永远是它的后盾。"
+                ],
+                potential: "对主人的信任度和忠诚度极高，护主意识强，是只属于你的专属保镖和贴心伴侣",
+                future: "未来1-3个月，你们之间的专属信任会更加深厚，它会把所有的温柔和偏爱，都只留给你一个人。"
+            },
+            {
+                name: "大天使",
+                condition: (totalScore, testRecords) => {
+                    const test5 = testRecords.find(item => item.testId === 5)?.score || 0;
+                    const test6 = testRecords.find(item => item.testId === 6)?.score || 0;
+                    return totalScore >=8 && test5 >0 && test6 ===0;
+                },
+                desc: "由糖分和阳光构成的能量体！天生信任人类，一摸就化，尾巴是快乐的螺旋桨，专治各种不开心。",
+                guide: [
+                    "1. 多给予正向的抚摸和陪伴，它会从中获得极大的幸福感和满足感。",
+                    "2. 可以多带它进行友好的社交，它的开朗性格会收获很多人的喜爱。",
+                    "3. 注意保护它的善良，避免在社交中受到惊吓和伤害，维持它的阳光心态。"
+                ],
+                potential: "社交友好度极高，情绪感染力强，是天生的治愈犬，可参与陪伴类公益活动",
+                future: "未来1-3个月，它会用自己的阳光和开朗，治愈你生活中的所有不开心，成为你身边永远的小太阳。"
+            },
+            {
+                name: "大法师",
+                condition: (totalScore, testRecords) => {
+                    const test1 = testRecords.find(item => item.testId === 1)?.score || 0;
+                    const test8 = testRecords.find(item => item.testId === 8)?.score || 0;
+                    return totalScore >=5 && totalScore <=9 && test1 >0 && test8 >0;
+                },
+                desc: "沉思的哲学家。对世界充满深邃的好奇，任何风吹草动都会引发它“宇宙级”的思考（和歪头）。",
+                guide: [
+                    "1. 多给它提供新鲜的环境和事物，满足它对世界的好奇心和探索欲。",
+                    "2. 可以进行嗅闻、解谜类益智游戏，激发它的思考能力，满足它的探索需求。",
+                    "3. 当它陷入“沉思”时，不要随意打扰，尊重它的观察和思考节奏。"
+                ],
+                potential: "观察力和好奇心极强，学习能力突出，可进行气味识别、物品寻回等进阶训练",
+                future: "未来1-3个月，通过丰富的环境和益智游戏，它会解锁更多对世界的“思考”，给你带来源源不断的惊喜。"
+            },
+            {
+                name: "地狱三头犬",
+                condition: (totalScore, testRecords) => {
+                    const test2 = testRecords.find(item => item.testId === 2)?.score || 0;
+                    const test7 = testRecords.find(item => item.testId === 7)?.score || 0;
+                    return totalScore >=5 && totalScore <=9 && test2 >=2 && test7 >0;
+                },
+                desc: "精力旺盛的拆家小魔王！好奇心爆棚、破坏力拉满，上能啃沙发、下能咬电线，让主人又气又爱",
+                guide: [
+                    "1. 给它足够的“消耗型玩法”，比如飞盘、拔河、嗅闻藏食游戏，把过剩的精力发泄在正确的地方，而不是沙发和电线。",
+                    "2. 用专属啃咬玩具满足它的破坏欲，比如耐咬牛骨、发声玩具，让它知道“咬这个才是对的”，不用打骂惩罚。",
+                    "3. 给它建立稳定的作息，固定遛弯和玩耍的时间，让它的精力有处安放，减少“无事生非”的拆家行为。"
+                ],
+                potential: "精力旺盛、好奇心爆棚，是天生的运动健将和探索家，在敏捷训练、飞盘运动里能解锁超强天赋和爆发力",
+                future: "未来1-3个月，当你把它的过剩精力引导到正确的轨道上，你们会在一次次玩耍和探索中解锁更多乐趣，它会成为你最靠谱、最有活力的运动搭子。"
+            },
+            {
+                name: "影帝",
+                condition: (totalScore, testRecords) => {
+                    const test1 = testRecords.find(item => item.testId === 1)?.score || 0;
+                    const test4 = testRecords.find(item => item.testId === 4)?.score || 0;
+                    return totalScore >=3 && totalScore <=7 && test4 <0 && test1 >0;
+                },
+                desc: "内心戏十足的奥斯卡影帝/后。情感丰沛，反应夸张，狗生处处是跌宕起伏的戏剧现场。",
+                guide: [
+                    "1. 配合它的“表演”，给予足够的情绪回应，它会给你带来更多欢乐的名场面。",
+                    "2. 当它出现夸张的恐惧反应时，不要嘲笑，温和地给予安抚和安全感。",
+                    "3. 可以进行一些花式互动和技能训练，让它的“演技”有更多发挥空间。"
+                ],
+                potential: "情感表达能力极强，表现力拉满，可进行花式技能、情景剧类的趣味训练",
+                future: "未来1-3个月，它会解锁更多“名场面”，用自己丰富的内心戏，给你的生活带来源源不断的欢乐和惊喜。"
+            },
+            {
+                name: "大聪明",
+                condition: (totalScore, testRecords) => {
+                    const test6 = testRecords.find(item => item.testId === 6)?.score || 0;
+                    const test8 = testRecords.find(item => item.testId === 8)?.score || 0;
+                    return totalScore >=3 && totalScore <=7 && test6 <0 && test8 >0;
+                },
+                desc: "智商在线的贴心小助手！反应快、学得会，会察言观色、帮主人分担，是省心又能干的小帮手。",
+                guide: [
+                    "1. 尊重它的谨慎性格，不要强迫它接受陌生的事物和环境，给它足够的观察和适应时间。",
+                    "2. 可以进行环境脱敏训练，帮助它更从容地面对环境中的细微变化。",
+                    "3. 利用它敏锐的感官，进行寻回、气味识别等训练，激发它的侦察潜能。"
+                ],
+                potential: "感官敏锐度极高，观察力极强，可进行气味追踪、警戒类的专业训练",
+                future: "未来1-3个月，通过针对性的训练，它的侦察天赋会被充分激发，成为你身边最靠谱的安全小卫士。"
+            },
+            {
+                name: "啥狗",
+                condition: (totalScore, testRecords) => {
+                    const test1 = testRecords.find(item => item.testId === 1)?.score || 0;
+                    const test4 = testRecords.find(item => item.testId === 4)?.score || 0;
+                    const test8 = testRecords.find(item => item.testId === 8)?.score || 0;
+                    const test9 = testRecords.find(item => item.testId === 9)?.score || 0;
+                    const surpriseReaction = test1 !==0 || test4 !==0 || test8 !==0;
+                    return totalScore >=5 && totalScore <=8 && surpriseReaction && test9 >0;
+                },
+                desc: "憨乎乎的快乐小狗！有点迷糊、有点慢半拍，自带呆萌 buff，用纯粹的傻气治愈一切不开心。",
+                guide: [
+                    "1. 用温柔耐心的节奏陪伴它，它反应慢半拍是天性，多给它一点思考和适应的时间，不要催促指责。",
+                    "2. 用简单直白的互动方式陪伴它，简化指令和游戏难度，让迷糊的它也能轻松获得成就感和快乐。",
+                    "3. 多给予肢体安抚和正向鼓励，它的呆萌天性需要满满的安全感，温柔的陪伴会让它更放松更黏人。"
+                ],
+                potential: "天生自带治愈光环，性格软萌无攻击性，拥有极强的情绪感染力，是纯天然的暖心陪伴型小狗，亲和力和治愈力满分",
+                future: "未来1-3个月，在你的温柔包容下，它会用最纯粹的呆萌和快乐时刻治愈你，成为你生活中最软萌、最贴心的情绪小太阳。"
+            },
+            {
+                name: "风子",
+                condition: (totalScore, testRecords) => {
+                    const test3 = testRecords.find(item => item.testId === 3)?.score || 0;
+                    const test9 = testRecords.find(item => item.testId === 9)?.score || 0;
+                    const test10 = testRecords.find(item => item.testId === 10)?.score || 0;
+                    return totalScore <=4 && test9 ===0 && test10 ===0 && test3 >0;
+                },
+                desc: "灵魂里住着风。拒绝被指令定义，只按照自己的节奏和方式与世界互动，是独立的灵魂伴侣。",
+                guide: [
+                    "1. 尊重它的独立性格，不要强迫它服从不愿意的指令，给它足够的自由和选择空间。",
+                    "2. 用它感兴趣的玩具作为互动媒介，用它喜欢的方式进行互动，而不是强行灌输规则。",
+                    "3. 给它足够的独处时间和空间，让它能按照自己的节奏享受狗生。"
+                ],
+                potential: "独立意识强，有自己的想法和节奏，不随波逐流，是灵魂契合的平等伴侣",
+                future: "未来1-3个月，当你学会尊重它的自由和节奏，你们会建立起更平等、更深刻的灵魂羁绊，它会成为你最特别的灵魂伴侣。"
+            },
+            {
+                name: "倔驴",
+                condition: (totalScore, testRecords) => {
+                    const test2 = testRecords.find(item => item.testId === 2)?.score || 0;
+                    const test3 = testRecords.find(item => item.testId === 3)?.score || 0;
+                    const test5 = testRecords.find(item => item.testId === 5)?.score || 0;
+                    const test9 = testRecords.find(item => item.testId === 9)?.score || 0;
+                    const test10 = testRecords.find(item => item.testId === 10)?.score || 0;
+                    return totalScore <=4 && test9 ===0 && test10 ===0 && test5 ===0 && (test2 >0 || test3 >0);
+                },
+                desc: "天生的挑战者。以“颠覆你的预期”为乐，聪明但叛逆，享受“你让我往东我偏往西”的智力游戏。",
+                guide: [
+                    "1. 把训练变成智力游戏，用“反向指令”和益智玩具满足它的挑战欲，不要用强硬的方式压制。",
+                    "2. 用它感兴趣的零食和玩具作为奖励，让它觉得“配合”是一件更有挑战、更有趣的事。",
+                    "3. 保持耐心，不要因为它的叛逆而生气，它的聪明和调皮，正是它最迷人的地方。"
+                ],
+                potential: "智商极高，逆向思维能力强，喜欢挑战，可进行高难度的益智训练和花式技能解锁",
+                future: "未来1-3个月，当你学会用游戏化的方式和它相处，它会解锁超多高难度技能，用它的聪明和调皮，给你带来源源不断的惊喜。"
+            },
+            {
+                name: "人生最佳伴旅",
+                condition: () => true, // 保底分类，所有条件都不满足时触发
+                desc: "恭喜你，你拥有一位“人生最佳伴旅”！它的性格或许没有登上“天才榜”，也并非“戏剧之星”，但这恰恰是它最可贵的地方——它的一切特质，都完美地融入了与你相处的日常，构成了独一无二的、温暖的“陪伴感”。它可能不是万众瞩目的焦点，但绝对是让你推开门就感到安心的存在。它的爱，藏在每一天的跟随、每一次的对视、每一刻安静的陪伴里。这种“普通”，是生活最坚实的底色，也是最深情的浪漫。",
+                guide: [
+                    "1. 珍惜这份平淡又温暖的陪伴，日常的抚摸、对视和轻声交流，都会让它感到无比幸福。",
+                    "2. 按照你们熟悉的节奏进行日常互动和陪伴，维持这份稳定又温暖的日常。",
+                    "3. 偶尔给它准备小惊喜，新的玩具、好吃的零食、不一样的遛弯路线，给平淡的日常增添一点小乐趣。"
+                ],
+                potential: "性格均衡稳定，情绪包容度高，适配各种生活场景，是最完美的生活伴侣",
+                future: "未来1-3个月，你们之间的陪伴会更加默契，它会继续用自己的方式，温暖你生活的每一个瞬间，成为你生命中最靠谱、最深情的人生最佳伴旅。"
+            }
+        ];
+
+        // 特殊狗格配置
+        const SPECIAL_DOG_TYPE = {
+            "薛定谔的狗": {
+                desc: "一只成功对AI施放了“混淆咒”的神秘狗狗！由于提供的影像过于抽象（如高速移动的残影、深邃的黑暗、或充满哲学意味的背影），它的真实性格成为宇宙未解之谜。它可能同时是“社交达人”和“孤高隐士”，是“贪吃鬼”也是“节食者”。这种不确定性本身，就是它最迷人的特质。",
+                guide: [
+                    "1. 想要解锁它的真实性格，请重新进行测试，拍摄更清晰、特征更明显的照片。",
+                    "2. 拍摄时确保光线充足，关键特征（耳朵、尾巴、身体姿态）完整入镜，避免背对、模糊的画面。",
+                    "3. 严格按照每个测试的拍摄指南进行抓拍，捕捉狗狗最真实的瞬间反应。"
+                ],
+                potential: "它的性格充满了无限可能，重新测试即可解锁它的隐藏密码",
+                future: "重新完成清晰的测试后，你会解锁它独一无二的真实性格，发现它不为人知的可爱特质。"
+            },
+            "混沌观察者": {
+                desc: "一位成功扰乱了AI认知框架的“高维投影”！它传回的行为信号支离破碎、自相矛盾，仿佛同时遵循着三套不同的宇宙法则。上一秒它看起来像“宫廷大法师”般沉思，下一秒又流露出“反骨仔”的不屑，最终却归于一片“佛系”的虚无。它并非没有性格，而是它的性格是一个不断自我迭代、无法被当前维度理解的“混沌程序”。",
+                guide: [
+                    "1. 想要获得更准确的性格报告，请重新进行测试，减少无效照片的数量。",
+                    "2. 拍摄时严格按照每个测试的指南，确保关键特征清晰可见，避免模糊、角度不佳的照片。",
+                    "3. 每个测试都抓拍狗狗最真实的即时反应，避免模棱两可的画面，让AI能精准捕捉它的性格特质。"
+                ],
+                potential: "它的性格层次丰富，充满了神秘感，重新测试即可解锁它的核心特质",
+                future: "重新完成高质量的测试后，你会读懂它混沌外表下的真实灵魂，解锁专属于你们的相处之道。"
+            }
+        };
+
+        // ====================== 全局状态管理（持久化到本地） ======================
+        let state = {
+            currentTestId: 1,
+            totalScore: 0,
+            invalidCount: 0,
+            testRecords: [],
+            testStarted: false,
+            chatHistory: [] // ✅ 修复4：新增对话历史，智能体不失忆
+        };
+
+        // 保存状态到本地
+        function saveState() {
+            localStorage.setItem("dog_test_state", JSON.stringify(state));
+        }
+
+        // 从本地恢复状态
+        function loadState() {
+            const saved = localStorage.getItem("dog_test_state");
+            if (saved) {
+                state = JSON.parse(saved);
+                // 如果测试进行中，直接进入测试页
+                if (state.testStarted && state.currentTestId <=10) {
+                    switchPage("page-test");
+                    updateTestPage();
+                }
+            }
+        }
+
+        // 重置状态
+        function resetState() {
+            state = {
+                currentTestId: 1,
+                totalScore: 0,
+                invalidCount: 0,
+                testRecords: [],
+                testStarted: false,
+                chatHistory: []
+            };
+            localStorage.removeItem("dog_test_state");
+        }
+
+        // ====================== 页面切换功能 ======================
+        function switchPage(pageId) {
+            document.querySelectorAll('[id^="page-"]').forEach(page => {
+                page.classList.add('hidden');
+            });
+            document.getElementById(pageId).classList.remove('hidden');
+        }
+
+        // 提示弹窗
+        function showToast(text, duration=3000) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            toastText.textContent = text;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, duration);
+        }
+
+        // ====================== 摄像头功能 ======================
+        let stream = null;
+        let currentFacingMode = "environment";
+
+        async function openCamera() {
+            try {
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: currentFacingMode },
+                    audio: false 
+                });
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+            } catch (err) {
+                showToast("摄像头打开失败，请允许浏览器使用摄像头，或使用本地上传功能");
+                console.error(err);
+            }
+        }
+
+        function switchCamera() {
+            currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+            openCamera();
+        }
+
+        function captureImage() {
+            const video = document.getElementById('video');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            currentImageBase64 = canvas.toDataURL('image/jpeg');
+            document.getElementById('captured-img').src = currentImageBase64;
+            document.getElementById('camera-box').classList.add('hidden');
+            document.getElementById('result-box').classList.remove('hidden');
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function uploadImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentImageBase64 = e.target.result;
+                document.getElementById('captured-img').src = currentImageBase64;
+                document.getElementById('camera-box').classList.add('hidden');
+                document.getElementById('result-box').classList.remove('hidden');
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function reTake() {
+            currentImageBase64 = "";
+            document.getElementById('result-box').classList.add('hidden');
+            document.getElementById('camera-box').classList.remove('hidden');
+            openCamera();
+        }
+
+        // ====================== 核心测试流程 ======================
+        let currentImageBase64 = "";
+
+        // 开始测试
+        function startTest() {
+            resetState();
+            state.testStarted = true;
+            saveState();
+            switchPage("page-test");
+            updateTestPage();
+            openCamera();
+        }
+
+        // 更新测试页内容
+        function updateTestPage() {
+            const currentTest = TEST_CONFIG.find(item => item.id === state.currentTestId);
+            document.getElementById('test-title').textContent = `测试${currentTest.id}：${currentTest.name}`;
+            document.getElementById('test-guide').innerHTML = currentTest.guide;
+            document.getElementById('progress-text').textContent = `${state.currentTestId-1}/10`;
+            document.getElementById('progress-bar').style.width = `${(state.currentTestId-1)/10 * 100}%`;
+        }
+
+        // 查看进度
+        function showProgress() {
+            showToast(`当前进度：测试${state.currentTestId-1}/10已完成，请上传测试${state.currentTestId}的照片继续`);
+        }
+
+        // 提交图片并进入下一步
+        async function submitAndNext() {
+            if (!currentImageBase64) {
+                showToast("请先拍摄或上传照片");
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = "分析中...";
+
+            try {
+                const currentTest = TEST_CONFIG.find(item => item.id === state.currentTestId);
+                // 调用Coze智能体分析图片
+                const result = await analyzeImage(currentTest);
+                
+                // 更新状态（沉默评分，不告诉用户）
+                state.totalScore += result.score;
+                if (result.is_invalid) {
+                    state.invalidCount +=1;
+                }
+                state.testRecords.push({
+                    testId: state.currentTestId,
+                    testName: currentTest.name,
+                    score: result.score,
+                    is_invalid: result.is_invalid,
+                    feature: result.feature
+                });
+                state.currentTestId +=1;
+                saveState();
+
+                // 判断是否完成所有测试
+                if (state.currentTestId > 10) {
+                    generateReport();
+                } else {
+                    // 进入下一个测试
+                    updateTestPage();
+                    reTake();
+                    showToast(`测试${state.currentTestId-1}已完成，进入测试${state.currentTestId}`);
+                }
+
+            } catch (err) {
+                showToast("分析失败，请重新上传照片");
+                console.error(err);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "确认并继续";
+            }
+        }
+
+        // ✅ 修复2：重写Coze调用函数，V2标准格式，图片可正常接收
+        async function analyzeImage(currentTest) {
+            const base64Data = currentImageBase64.split(',')[1];
+            const prompt = `
+你是狗狗性格测试的专业评分助手，严格按照以下规则对图片进行评分，绝对不能偏离规则：
+${currentTest.scoreRule}
+只返回JSON，不要任何其他内容，不要解释，不要多余文字。
+            `;
+
+            try {
+                const response = await fetch(COZE_API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        bot_id: BOT_ID,
+                        user: "dog_test_user",
+                        query: prompt,
+                        stream: false,
+                        chat_history: state.chatHistory, // 传递上下文
+                        multi_modal_data: {
+                            image_list: [{
+                                url: `data:image/jpeg;base64,${base64Data}`
+                            }]
+                        }
+                    })
+                });
+
+                const data = await response.json();
+                const aiReply = data.messages?.find(msg => msg.role === "assistant" && msg.type === "answer")?.content || '{"score":0,"is_invalid":true,"feature":"解析失败"}';
+                
+                // ✅ 修复3：容错解析，不卡死
+                const jsonStr = aiReply.match(/\{.*?\}/s)?.[0] || '{"score":0,"is_invalid":true,"feature":"格式错误"}';
+                const result = JSON.parse(jsonStr);
+
+                // 保存对话历史
+                state.chatHistory.push({role:"user",content:prompt},{role:"assistant",content:aiReply});
+                saveState();
+                return result;
+
+            } catch (err) {
+                console.error(err);
+                return {score:0,is_invalid:true,feature:"系统解析错误"};
+            }
+        }
+
+        // ====================== 报告生成 ======================
+        function generateReport() {
+            // 1. 数据有效性检查
+            let finalDogType = "";
+            let dogConfig = null;
+
+            if (state.invalidCount >=7) {
+                finalDogType = "薛定谔的狗";
+                dogConfig = SPECIAL_DOG_TYPE["薛定谔的狗"];
+            } else if (state.invalidCount >=4 && state.invalidCount <=6) {
+                finalDogType = "混沌观察者";
+                dogConfig = SPECIAL_DOG_TYPE["混沌观察者"];
+            } else {
+                // 2. 按优先级匹配高亮狗格
+                for (let dog of DOG_TYPE_CONFIG) {
+                    if (dog.condition(state.totalScore, state.testRecords)) {
+                        finalDogType = dog.name;
+                        dogConfig = dog;
+                        break;
+                    }
+                }
+            }
+
+            // 3. 填充报告内容
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            
+            document.getElementById('report-time').textContent = `测试完成时间：${timeStr}`;
+            document.getElementById('report-valid').textContent = `有效测试项：${10 - state.invalidCount}/10`;
+            document.getElementById('report-score').textContent = `综合潜能得分：${state.totalScore}/12`;
+            
+            // 测试质量评级
+            let quality = "优秀";
+            if (state.invalidCount >=7) quality = "不合格";
+            else if (state.invalidCount >=4) quality = "较差";
+            else if (state.invalidCount >=1) quality = "良好";
+            document.getElementById('report-quality').textContent = `测试质量评级：${quality}`;
+
+            // 狗格信息
+            document.getElementById('dog-type').textContent = finalDogType;
+            document.getElementById('dog-desc').textContent = dogConfig.desc;
+            
+            // 相处指南
+            const guideList = document.getElementById('guide-list');
+            guideList.innerHTML = "";
+            dogConfig.guide.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                guideList.appendChild(li);
+            });
+
+            // 潜能建议
+            document.getElementById('potential').textContent = dogConfig.potential;
+            // 未来展望
+            document.getElementById('future').textContent = dogConfig.future;
+
+            // 切换到报告页
+            switchPage("page-report");
+            // 重置状态，方便下次测试
+            resetState();
+        }
+
+        // 重置测试
+        function resetTest() {
+            resetState();
+            switchPage("page-home");
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        // 页面加载时恢复状态
+        window.onload = () => {
+            loadState();
+        };
+
+        // 禁止用户提前看结果的拦截
+        window.addEventListener('beforeunload', (e) => {
+            if (state.testStarted && state.currentTestId <=10) {
+                e.preventDefault();
+                e.returnValue = "测试未完成，刷新页面会丢失当前进度，确定要离开吗？";
+            }
+        });
+    </script>
+</body>
+</html>
